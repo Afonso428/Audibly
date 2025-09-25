@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Book - Audible Clone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>AudibleClone</span>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="{{ url_for('library') }}" class="menu-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Library</span>
+                </a>
+                <a href="{{ url_for('upload') }}" class="menu-item active">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Book</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-search"></i>
+                    <span>Browse</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name">{{ current_user.username }}</div>
+                        <div class="user-email">{{ current_user.email }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Library
+                    </button>
+                    <h1>Upload New Book</h1>
+                    <p class="header-subtitle">Convert your PDF into a high-quality audiobook</p>
+                </div>
+            </header>
+
+            <!-- Upload Content -->
+            <div class="upload-content">
+                <div class="upload-section">
+                    <div class="upload-area" onclick="document.getElementById('pdf_file').click()">
+                        <div class="upload-icon">
+                            <i class="fas fa-file-upload"></i>
+                        </div>
+                        <h3>Upload your PDF file</h3>
+                        <p>Drag and drop your PDF here, or click to browse</p>
+                        <div class="upload-requirements">
+                            <p><strong>Supported format:</strong> PDF files up to 100MB</p>
+                            <p><strong>Processing:</strong> Text extraction and AI voice conversion</p>
+                        </div>
+                        <input type="file" id="pdf_file" name="pdf_file" accept=".pdf" style="display: none;" onchange="handleFileSelect(event)">
+                    </div>
+
+                    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="upload-form" style="display: none;">
+                        <input type="file" name="pdf_file" id="hidden-file-input" accept=".pdf" required>
+                        <div class="selected-file" id="selected-file">
+                            <div class="file-info">
+                                <div class="file-icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div class="file-details">
+                                    <div class="file-name" id="file-name">No file selected</div>
+                                    <div class="file-size" id="file-size"></div>
+                                </div>
+                                <button type="button" class="remove-file" onclick="removeFile()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="upload-options">
+                            <div class="option-group">
+                                <label for="voice_select">AI Voice:</label>
+                                <select name="voice" id="voice_select">
+                                    <option value="21m00Tcm4TlvDq8ikWAM">Rachel (Default)</option>
+                                    <option value="AZnzlk1XvdvUeBnXmlld">Domi</option>
+                                    <option value="EXAVITQu4vr4xnSDxMaL">Bella</option>
+                                    <option value="ErXwobaYiN019PkySvjV">Antoni</option>
+                                    <option value="VR6AewLTigWG4xSOukaG">Arnold</option>
+                                    <option value="pNInz6obpgDQGcFmaJgB">Adam</option>
+                                    <option value="yoZ06aMxZJJ28mfd3POQ">Sam</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="upload-actions">
+                            <button type="button" class="btn-secondary" onclick="cancelUpload()">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn-primary" id="upload-btn">
+                                <i class="fas fa-upload"></i>
+                                Upload & Convert
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="upload-info">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>How it works</h4>
+                            <ol>
+                                <li>Upload your PDF document</li>
+                                <li>Our system extracts text using advanced AI</li>
+                                <li>High-quality voice synthesis converts text to speech</li>
+                                <li>Your audiobook appears in your library</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Processing time</h4>
+                            <p>Processing time depends on document length. Typical documents take 5-15 minutes to convert.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Privacy & Security</h4>
+                            <p>Your documents are processed securely and deleted after conversion. Audio files are stored in your personal library.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file && file.type === 'application/pdf') {
+                selectedFile = file;
+                showUploadForm();
+            } else {
+                alert('Please select a valid PDF file.');
+            }
+        }
+
+        function showUploadForm() {
+            document.querySelector('.upload-area').style.display = 'none';
+            document.getElementById('upload-form').style.display = 'block';
+            updateFileInfo();
+        }
+
+        function updateFileInfo() {
+            if (selectedFile) {
+                document.getElementById('file-name').textContent = selectedFile.name;
+                document.getElementById('file-size').textContent = formatFileSize(selectedFile.size);
+                document.getElementById('hidden-file-input').files = createFileList([selectedFile]);
+            }
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('upload-form').style.display = 'none';
+            document.querySelector('.upload-area').style.display = 'block';
+            document.getElementById('pdf_file').value = '';
+        }
+
+        function cancelUpload() {
+            removeFile();
+        }
+
+        function createFileList(files) {
+            const dataTransfer = new DataTransfer();
+            files.forEach(file => dataTransfer.items.add(file));
+            return dataTransfer.files;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Drag and drop functionality
+        const uploadArea = document.querySelector('.upload-area');
+
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+
+            const files = Array.from(e.dataTransfer.files);
+            const pdfFile = files.find(file => file.type === 'application/pdf');
+
+            if (pdfFile) {
+                selectedFile = pdfFile;
+                showUploadForm();
+            } else {
+                alert('Please drop a valid PDF file.');
+            }
+        });
+    </script>
+</body>
+</html>

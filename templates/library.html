@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Library - Audible Clone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>AudibleClone</span>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="{{ url_for('library') }}" class="menu-item active">
+                    <i class="fas fa-book"></i>
+                    <span>My Library</span>
+                </a>
+                <a href="{{ url_for('upload') }}" class="menu-item">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Book</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-search"></i>
+                    <span>Browse</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name">{{ current_user.username }}</div>
+                        <div class="user-email">{{ current_user.email }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h1>My Library</h1>
+                    <p class="header-subtitle">Your personal audiobook collection</p>
+                </div>
+                <div class="header-actions">
+                    <a href="{{ url_for('upload') }}" class="btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Add Book
+                    </a>
+                </div>
+            </header>
+
+            <!-- Library Content -->
+            <div class="library-content">
+                {% if books %}
+                    <div class="books-grid">
+                        {% for book in books %}
+                        <div class="book-card">
+                            <div class="book-cover">
+                                {% if book.audio_path %}
+                                    <div class="play-overlay">
+                                        <i class="fas fa-play"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="book-cover-placeholder">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                            </div>
+                            <div class="book-info">
+                                <h3 class="book-title">{{ book.title }}</h3>
+                                <p class="book-author">{{ book.author }}</p>
+                                <div class="book-meta">
+                                    <span class="status-badge status-{{ book.status }}">
+                                        {% if book.status == 'completed' %}
+                                            <i class="fas fa-check-circle"></i>
+                                        {% elif book.status == 'processing' %}
+                                            <i class="fas fa-clock"></i>
+                                        {% else %}
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        {% endif %}
+                                        {{ book.status|title }}
+                                    </span>
+                                    {% if book.audio_duration %}
+                                        <span class="duration">{{ "%.0f"|format(book.audio_duration // 60) }}h {{ "%.0f"|format(book.audio_duration % 60) }}m</span>
+                                    {% endif %}
+                                </div>
+                                <div class="book-actions">
+                                    {% if book.status == 'completed' %}
+                                        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn-play">
+                                            <i class="fas fa-play"></i>
+                                            Listen
+                                        </a>
+                                    {% endif %}
+                                    <form action="{{ url_for('delete_book', book_id=book.id) }}" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this book?')">
+                                        <button type="submit" class="btn-delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-library">
+                        <div class="empty-icon">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <h2>Your library is empty</h2>
+                        <p>Start building your audiobook collection by uploading your first PDF.</p>
+                        <a href="{{ url_for('upload') }}" class="btn-primary btn-large">
+                            <i class="fas fa-upload"></i>
+                            Upload Your First Book
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mobile sidebar toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+
+            // Add click handlers for mobile
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 768) {
+                    if (!sidebar.contains(e.target) && !e.target.closest('.menu-toggle')) {
+                        sidebar.classList.remove('active');
+                    }
+                }
+            });
+
+            // Add play button functionality
+            document.querySelectorAll('.play-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const bookCard = this.closest('.book-card');
+                    const bookId = bookCard.dataset.bookId;
+                    window.location.href = `/book/${bookId}`;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
