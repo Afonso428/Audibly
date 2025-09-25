@@ -2,29 +2,187 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Audibly</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audible Clone - Your Personal Audiobook Library</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <header>
-        <h1>Audibly</h1>
-    </header>
-    <main>
-        <form action="/convert" method="post" enctype="multipart/form-data" class="upload-form">
-            <div class="dropzone">
-                <input type="file" name="pdf_file" accept=".pdf" required>
+    <div class="landing-page">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>AudibleClone</span>
+                </div>
+                <nav class="nav-links">
+                    <a href="{{ url_for('login') }}">Sign In</a>
+                    <a href="{{ url_for('register') }}" class="btn-primary">Sign Up</a>
+                </nav>
             </div>
-            <button type="submit">Convert to Audio</button>
-        </form>
-    </main>
-    <footer>
-        <p>Audibly</p>
-        <nav>
-            <a href="#">About</a>
-            <a href="#">Products</a>
-            <a href="#">Pricing</a>
-            <a href="#">Terms</a>
-        </nav>
-    </footer>
+        </header>
+
+        <main class="main-content">
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Transform Your PDFs into High-Quality Audiobooks</h1>
+                    <p class="hero-subtitle">
+                        Upload your PDF documents and convert them into professional-quality audiobooks using advanced AI voice technology.
+                        Build your personal library and listen anywhere, anytime.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('register') }}" class="btn-primary btn-large">
+                            <i class="fas fa-upload"></i>
+                            Start Building Your Library
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn-secondary btn-large">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Access Your Library
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="device-mockup">
+                        <div class="mockup-screen">
+                            <div class="mockup-header">
+                                <div class="mockup-nav">
+                                    <div class="nav-item active">Library</div>
+                                    <div class="nav-item">Browse</div>
+                                    <div class="nav-item">Profile</div>
+                                </div>
+                            </div>
+                            <div class="mockup-content">
+                                <div class="book-grid">
+                                    <div class="book-card">
+                                        <div class="book-cover"></div>
+                                        <div class="book-info">
+                                            <h4>Sample Book Title</h4>
+                                            <p>Author Name</p>
+                                        </div>
+                                    </div>
+                                    <div class="book-card">
+                                        <div class="book-cover"></div>
+                                        <div class="book-info">
+                                            <h4>Another Book</h4>
+                                            <p>Author Name</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features">
+                <div class="container">
+                    <h2>Why Choose Our PDF to Audiobook Converter?</h2>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-microphone-alt"></i>
+                            </div>
+                            <h3>High-Quality AI Voices</h3>
+                            <p>Professional-grade text-to-speech using advanced AI technology for natural-sounding narration.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <h3>Smart PDF Processing</h3>
+                            <p>Advanced text extraction that handles complex layouts, images, and formatting automatically.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-cloud"></i>
+                            </div>
+                            <h3>Personal Library</h3>
+                            <p>Store and organize your audiobooks in a personal library with easy access and management.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </div>
+                            <h3>Stream Anywhere</h3>
+                            <p>Listen to your audiobooks on any device with seamless streaming and playback controls.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="how-it-works">
+                <div class="container">
+                    <h2>How It Works</h2>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3>Upload Your PDF</h3>
+                                <p>Simply drag and drop your PDF file or browse to select it from your device.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3>AI Processing</h3>
+                                <p>Our advanced system extracts text and converts it using high-quality AI voices.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3>Listen & Enjoy</h3>
+                                <p>Access your audiobook from your personal library and start listening immediately.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <div class="logo">
+                            <i class="fas fa-book-open"></i>
+                            <span>AudibleClone</span>
+                        </div>
+                        <p>Transform your reading experience with AI-powered audiobooks.</p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Product</h4>
+                        <ul>
+                            <li><a href="#">Features</a></li>
+                            <li><a href="#">Pricing</a></li>
+                            <li><a href="#">API</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Support</h4>
+                        <ul>
+                            <li><a href="#">Help Center</a></li>
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="#">Status</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="#">About</a></li>
+                            <li><a href="#">Blog</a></li>
+                            <li><a href="#">Privacy</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2024 AudibleClone. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>

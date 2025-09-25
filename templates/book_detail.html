@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ book.title }} - Audible Clone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>AudibleClone</span>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="{{ url_for('library') }}" class="menu-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Library</span>
+                </a>
+                <a href="{{ url_for('upload') }}" class="menu-item">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Book</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-search"></i>
+                    <span>Browse</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name">{{ current_user.username }}</div>
+                        <div class="user-email">{{ current_user.email }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Library
+                    </button>
+                    <h1>{{ book.title }}</h1>
+                    <p class="header-subtitle">by {{ book.author }}</p>
+                </div>
+                <div class="header-actions">
+                    <form action="{{ url_for('delete_book', book_id=book.id) }}" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this book?')">
+                        <button type="submit" class="btn-secondary">
+                            <i class="fas fa-trash"></i>
+                            Delete Book
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <!-- Book Detail Content -->
+            <div class="book-detail-content">
+                <div class="book-player-section">
+                    <div class="book-cover-large">
+                        <div class="book-cover-placeholder">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                    </div>
+
+                    <div class="audio-player">
+                        <div class="player-header">
+                            <h2>Now Playing</h2>
+                            <div class="book-meta-info">
+                                <span class="duration-info">
+                                    <i class="fas fa-clock"></i>
+                                    {% if book.audio_duration %}
+                                        {{ "%.0f"|format(book.audio_duration // 60) }}h {{ "%.0f"|format(book.audio_duration % 60) }}m
+                                    {% else %}
+                                        Duration unavailable
+                                    {% endif %}
+                                </span>
+                                <span class="file-size-info">
+                                    <i class="fas fa-file-audio"></i>
+                                    {% if book.audio_size %}
+                                        {{ "%.1f"|format(book.audio_size / (1024*1024)) }} MB
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="audio-controls">
+                            <audio id="audio-player" controls>
+                                <source src="{{ url_for('serve_audio', book_id=book.id) }}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+
+                        <div class="playback-controls">
+                            <button id="play-pause-btn" class="control-btn">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button id="rewind-btn" class="control-btn">
+                                <i class="fas fa-backward"></i>
+                            </button>
+                            <button id="forward-btn" class="control-btn">
+                                <i class="fas fa-forward"></i>
+                            </button>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div id="progress" class="progress"></div>
+                                </div>
+                                <div class="time-display">
+                                    <span id="current-time">0:00</span>
+                                    <span id="duration">0:00</span>
+                                </div>
+                            </div>
+                            <button id="speed-btn" class="control-btn speed-btn">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span id="speed-text">1x</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-info-section">
+                    <div class="book-details">
+                        <h3>Book Information</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Title:</span>
+                                <span class="info-value">{{ book.title }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Author:</span>
+                                <span class="info-value">{{ book.author }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Status:</span>
+                                <span class="info-value status-{{ book.status }}">
+                                    {% if book.status == 'completed' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elif book.status == 'processing' %}
+                                        <i class="fas fa-clock"></i>
+                                    {% else %}
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    {% endif %}
+                                    {{ book.status|title }}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Upload Date:</span>
+                                <span class="info-value">{{ book.created_at.strftime('%B %d, %Y') }}</span>
+                            </div>
+                            {% if book.description %}
+                            <div class="info-item full-width">
+                                <span class="info-label">Description:</span>
+                                <span class="info-value">{{ book.description }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if book.status == 'completed' %}
+                    <div class="chapters-section">
+                        <h3>Content</h3>
+                        <div class="chapters-list" id="chapters-list">
+                            <div class="loading-chapters">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Loading content...
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = document.getElementById('audio-player');
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const rewindBtn = document.getElementById('rewind-btn');
+            const forwardBtn = document.getElementById('forward-btn');
+            const progress = document.getElementById('progress');
+            const currentTimeEl = document.getElementById('current-time');
+            const durationEl = document.getElementById('duration');
+            const speedBtn = document.getElementById('speed-btn');
+            const speedText = document.getElementById('speed-text');
+
+            let speed = 1.0;
+            const speedOptions = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+
+            // Initialize audio player
+            if (audio) {
+                audio.addEventListener('loadedmetadata', function() {
+                    durationEl.textContent = formatTime(audio.duration);
+                });
+
+                audio.addEventListener('timeupdate', function() {
+                    const percent = (audio.currentTime / audio.duration) * 100;
+                    progress.style.width = percent + '%';
+                    currentTimeEl.textContent = formatTime(audio.currentTime);
+                });
+
+                audio.addEventListener('ended', function() {
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                });
+            }
+
+            // Play/Pause functionality
+            playPauseBtn.addEventListener('click', function() {
+                if (audio.paused) {
+                    audio.play();
+                    this.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    audio.pause();
+                    this.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+
+            // Rewind 15 seconds
+            rewindBtn.addEventListener('click', function() {
+                audio.currentTime = Math.max(0, audio.currentTime - 15);
+            });
+
+            // Forward 15 seconds
+            forwardBtn.addEventListener('click', function() {
+                audio.currentTime = Math.min(audio.duration, audio.currentTime + 15);
+            });
+
+            // Speed control
+            speedBtn.addEventListener('click', function() {
+                const currentIndex = speedOptions.indexOf(speed);
+                const nextIndex = (currentIndex + 1) % speedOptions.length;
+                speed = speedOptions[nextIndex];
+                audio.playbackRate = speed;
+                speedText.textContent = speed + 'x';
+            });
+
+            // Progress bar click
+            document.querySelector('.progress-bar').addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const percent = (e.clientX - rect.left) / rect.width;
+                audio.currentTime = percent * audio.duration;
+            });
+
+            // Load chapters/content
+            {% if book.status == 'completed' %}
+            loadChapters();
+            {% endif %}
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            function loadChapters() {
+                // In a real implementation, this would fetch chapter data from the server
+                // For now, we'll show a simple message
+                const chaptersList = document.getElementById('chapters-list');
+                chaptersList.innerHTML = `
+                    <div class="chapter-item">
+                        <div class="chapter-info">
+                            <h4>Full Audiobook</h4>
+                            <p>Complete book content converted to audio</p>
+                        </div>
+                        <div class="chapter-time">
+                            <i class="fas fa-clock"></i>
+                            {% if book.audio_duration %}
+                                {{ "%.0f"|format(book.audio_duration // 60) }}h {{ "%.0f"|format(book.audio_duration % 60) }}m
+                            {% endif %}
+                        </div>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
